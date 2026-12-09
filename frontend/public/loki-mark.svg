@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -140 280 280">
+  <defs>
+    <path id="tick" d="M119 0h4"/>
+    <g id="sector">
+      <path d="M119 0h11"/>
+      <use href="#tick" transform="rotate(7.5)"/>
+      <use href="#tick" transform="rotate(15)"/>
+      <use href="#tick" transform="rotate(22.5)"/>
+    </g>
+    <path id="horn" d="M5 6C16 30 51 44 43 90C60 58 39 25 16 0L6 -16Z"/>
+  </defs>
+  <g fill="none" stroke="#577257">
+    <circle r="137"/><circle r="117"/><circle r="112"/>
+  </g>
+  <g stroke="#967e50" stroke-width=".7">
+    <use href="#sector"/><use href="#sector" transform="rotate(30)"/>
+    <use href="#sector" transform="rotate(60)"/><use href="#sector" transform="rotate(90)"/>
+    <use href="#sector" transform="rotate(120)"/><use href="#sector" transform="rotate(150)"/>
+    <use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(210)"/>
+    <use href="#sector" transform="rotate(240)"/><use href="#sector" transform="rotate(270)"/>
+    <use href="#sector" transform="rotate(300)"/><use href="#sector" transform="rotate(330)"/>
+  </g>
+  <g fill="#dfba70" transform="translate(0 71) scale(1.6 -1.6)">
+    <use href="#horn"/><use href="#horn" transform="scale(-1 1)"/>
+  </g>
+</svg>

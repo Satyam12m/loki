@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 132">
+  <g stroke="#382016" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bent arm, raised arm and rubber-hose legs -->
+    <path fill="#dc6d23" d="M28 57Q-3 74 7 82l16 9 4-6-13-9 20-9zm67 7q10 9 13 5l9-20 6 3-9 25q-6 8-23-4z"/>
+    <path fill="none" stroke="#80502c" stroke-width="6" d="M49 88q2 15-1 29m19-29 4 29"/>
+    <g fill="#fff1ce">
+      <path d="M47 114q7-2 8 5l1 7-29 1q-2-9 11-11 3-6 9-2zm23 0q7-3 8 3 13 1 15 9l-30 1 1-8q0-6 6-5z"/>
+      <path d="M20 84q3-4 6-2l8 5-3 4-4-1q-2 9-7 6l-5-7z"/>
+      <path d="M115 54q-5-4-7-11-1-5 2-5l5 6-3-14q1-5 4-2l4 11-1-12q2-4 4 0l2 14 1-7q3 0 1 10-1 8-6 12z"/>
+    </g>
+    <ellipse cx="57" cy="52" rx="43" ry="45" fill="#ed822c"/>
+    <ellipse cx="57" cy="52" rx="39" ry="41" fill="none" stroke="#ad521e" stroke-width="1"/>
+    <path fill="none" d="M57 14v7m0 62v7M20 52h7m60 0h7"/>
+    <path fill="none" stroke-width="1.4" d="m38 19 3 5m34-5-3 5m17 9-5 3m-59-3 5 3m-6 34 5-3m59 3-5-3m-9 17-3-5m-34 5 3-5"/>
+    <g fill="#fff2d6" stroke-width="1.7">
+      <path d="M34 55q-1-19 7-22 10-4 10 23-8 3-17-1zm29 1q-2-23 6-24 10-3 11 22-9 4-17 2z"/>
+      <path d="M42 66q14 5 28-2-9 19-24 7z"/>
+    </g>
+    <g fill="#321e19" stroke="none">
+      <ellipse cx="45" cy="46" rx="4.8" ry="11"/><ellipse cx="74" cy="45" rx="4.8" ry="11"/>
+      <circle cx="57" cy="56" r="2.2"/>
+    </g>
+    <path fill="none" stroke-width="1.5" d="m37 35-3-4m7 2-1-5m5 5 2-4m18 5-3-4m7 2-1-5m5 6 2-5"/>
+  </g>
+</svg>
