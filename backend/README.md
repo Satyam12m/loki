@@ -19,6 +19,8 @@ python -m uvicorn backend.app:app --port 8000
 
 In a second terminal run `npm ci --prefix frontend` and `npm --prefix frontend run dev`. Open port 5173 from the Codespaces Ports panel. Keep the forwarded port private for this local demo. The frontend proxies API requests to port 8000. Conversation history lives in the current browser tab.
 
+Work saves shared-availability requirement versions in the browser's local storage. Its acceptance check posts to `/api/work/schema-test`, which creates a fresh in-memory SQLite database, applies the selected minimum, and compares SQL results with the frontend rule. This is a local demonstration, not durable server-side project storage.
+
 For the matching demo, select **Repository**, add `aprv10/micro-hax`, and ask **How are team-matching skills scored?** Expand **Retrieved Passages & Verification** to inspect the evidence. A citation opens the exact passage in that turn. Its identity is checked against that turn's retrieved passages. Review the claim against the code to check its meaning. The Context selector overrides automatic routing for ambiguous questions.
 
 `GET /api/health` reports model availability and the indexed Git SHA. `POST /api/chat` accepts a question, optional history with user/assistant roles, and a mode of auto, general or repository. It returns the answer, citations, original passages, gaps and timings. The Ollama latency measures wall time around the provider call, including a capability lookup on the first generation. The backend uses M1's top-three BM25 search. Skill-scoring queries include “points” and “proficiency” in the search terms, which the API returns for inspection.

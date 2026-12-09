@@ -1,6 +1,6 @@
 # Loki
 
-Loki is Satyam’s personal AI assistant for everyday chat and project work. Chat will answer follow-ups and ground project answers in repository evidence. Work will carry a conversation into a versioned requirement, design, code change and acceptance test. The proposed demonstration adds a shared-availability requirement to team matching and verifies which candidates remain eligible.
+Loki is Satyam’s personal AI assistant for everyday chat and project work. Chat answers follow-ups and grounds repository answers in retrieved evidence. The Work prototype saves versioned shared-availability requirements in the browser, lets the user edit an algorithm and Mermaid diagram, exports the diagram, and compares the JavaScript rule with an in-memory SQLite test. The first demonstration uses a shared-availability requirement to show which candidates remain eligible.
 
 The React Chat demo calls a FastAPI backend and local Ollama server. Repository answers expose the three BM25 passages and resolve citation IDs against the indexed Git revision. Follow the [Chat setup instructions](backend/README.md) to run it in Codespaces. The [project proposal](Loki_Project_Proposal.pdf) describes the planned Work interface and release milestones.
 
@@ -43,10 +43,10 @@ python3 read_readme.py | diff - <(nl -ba README.md)
 
 A successful comparison prints nothing.
 
-## Planned modes
+## Current modes
 
-- **Chat** will answer everyday questions and use cited code snippets for repository questions.
-- **Work** will trace a changed requirement through its design and test, then help verify the resulting code change.
+- **Chat** answers everyday questions and uses cited code snippets for repository questions.
+- **Work** currently demonstrates one versioned requirement through editable algorithm and diagram artifacts, schema validation, and an acceptance check. Requirement versions are stored only in the current browser; the workflow does not yet edit a repository or run its test suite.
 
 ## Keyword search
 

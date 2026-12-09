@@ -81,8 +81,6 @@ function Chat() {
   const [brief, setBrief] = useState('')
   const [workItems, setWorkItems] = useState([])
   const nextItemId = useRef(1)
-  const [minimum, setMinimum] = useState(2)
-  const [reviewed, setReviewed] = useState(false)
 
   function openInWork(question, turn = null) {
     const item = {id: nextItemId.current++, question, turn, repository, done: false}
@@ -105,7 +103,7 @@ function Chat() {
     )}</nav><div className="minutes-duty"><img className="minutes-portrait" src="/miss-minutes.svg" width="64" height="66" alt="" />
       <span>Miss Minutes<small>Requirement review</small></span></div></header>
     {page === 'Work' ? <React.Suspense fallback={<main>Loading Work…</main>}>
-      <Work minimum={minimum} setMinimum={setMinimum} reviewed={reviewed} setReviewed={setReviewed}>
+      <Work>
         <ProjectBuilder brief={brief} setBrief={setBrief} provider={activeProvider}/>
         <section aria-labelledby="work-list">
           <h2 id="work-list">Work list</h2>

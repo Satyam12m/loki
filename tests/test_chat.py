@@ -56,6 +56,8 @@ def test_general(session):
     res = client.post("/api/chat", json={"question": "What is a composite key?"}).json()
     assert res["scope"] == "general" and res["passages"] == []
     assert "format" not in calls[0] and res["metrics"]["completion_tokens"] == 6
+    assert "Miss Minutes" in calls[0]["messages"][0]["content"]
+    assert "acceptance-test evidence" in calls[0]["messages"][0]["content"]
 
 
 def test_followup(session):
@@ -70,6 +72,7 @@ def test_repository(session):
     res = client.post("/api/chat", json={"question": QUESTION}).json()
     p = res["citations"][0]
     assert res["scope"] == "repository" and calls[0]["format"]["additionalProperties"] is False
+    assert "Miss Minutes" in calls[0]["messages"][0]["content"]
     assert (p["path"], p["start_line"], p["end_line"], p["commit_sha"]) == ("matching.py", 1, 3, sha)
     assert "3 * proficiency" in p["snippet"] and p["score"] > 0
     assert res["passages"][0]["chunk_id"] == p["chunk_id"]
