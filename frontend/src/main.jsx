@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import ProjectBuilder from './ProjectBuilder.jsx'
 import RepositoryPicker from './RepositoryPicker.jsx'
+import {loadChatTurns, saveChatTurns} from './chatStorage.js'
 import './style.css'
 
 const Work = React.lazy(() => import('./Work.jsx'))
@@ -26,7 +27,7 @@ function Evidence({turn, index}) {
   </>
 }
 function Chat() {
-  const [turns,setTurns]=useState([]), [text,setText]=useState(''), [mode,setMode]=useState('auto')
+  const [turns,setTurns]=useState(()=>loadChatTurns(window.localStorage)), [text,setText]=useState(''), [mode,setMode]=useState('auto')
   const [busy,setBusy]=useState(false), [error,setError]=useState(''), [health,setHealth]=useState(null)
   const [provider,setProvider]=useState('')
   const activeProvider = provider || health?.provider?.toLowerCase() || ''
@@ -47,6 +48,7 @@ function Chat() {
     return () => controller.abort()
   }, [provider])
   useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'})},[turns,busy])
+  useEffect(()=>{saveChatTurns(window.localStorage, turns)},[turns])
   async function send(e) {
     e.preventDefault()
     const question=text.trim()

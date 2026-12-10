@@ -21,7 +21,7 @@ class LLMProvider(Protocol):
 class Ollama:
     def __init__(self):
         self.url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
-        self.model = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:1.5b")
+        self.model = os.getenv("OLLAMA_MODEL", "loki-pilot:latest")
 
     def ready(self):
         response = httpx.get(f"{self.url}/api/tags", timeout=4)

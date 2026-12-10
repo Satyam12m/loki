@@ -8,7 +8,7 @@ source .venv/bin/activate
 python -m pip install -r backend/requirements.txt pytest
 ```
 
-Start your Ollama server and pull the model on that server with `ollama pull qwen2.5-coder:1.5b`. The default repository is your local `Satyam12m/loki` checkout. Retrieval indexes its committed HEAD. Work builds the frontend from the current working tree, including local edits.
+Start your Ollama server and pull the base model with `ollama pull qwen2.5-coder:1.5b`. Create Loki's pilot persona with `ollama create loki-pilot -f training/Modelfile.loki-pilot`. The default Loki Ollama model is `loki-pilot:latest`; set `OLLAMA_MODEL=qwen2.5-coder:1.5b` to use the base model. The default repository is your local `Satyam12m/loki` checkout. Retrieval indexes its committed HEAD. Work builds the frontend from the current working tree, including local edits.
 
 ```bash
 export LOKI_REPO=.
@@ -17,7 +17,7 @@ export OLLAMA_MODEL=qwen2.5-coder:1.5b
 python -m uvicorn backend.app:app --port 8000
 ```
 
-In a second terminal run `npm ci --prefix frontend` and `npm --prefix frontend run dev`. Open port 5173 from the Codespaces Ports panel. Keep the forwarded port private for this local demo. The frontend proxies API requests to port 8000. Conversation history lives in the current browser tab.
+In a second terminal run `npm ci --prefix frontend` and `npm --prefix frontend run dev`. Open port 5173 from the Codespaces Ports panel. Keep the forwarded port private for this local demo. The frontend proxies API requests to port 8000. Conversation history is saved in this browser and restored when Loki is reopened. It is scoped to the current provider and repository in the interface. This is local demonstration storage, not durable private account data.
 
 Work saves shared-availability requirement versions in the browser's local storage. Its acceptance check posts to `/api/work/schema-test`, which creates a fresh in-memory SQLite database, applies the selected minimum, and compares SQL results with the frontend rule. This is a local demonstration, not durable server-side project storage.
 

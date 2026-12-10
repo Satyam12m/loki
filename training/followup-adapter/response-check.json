@@ -1,0 +1,19 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "I have 45 minutes until my train leaves. Keep 12 minutes for the walk to the platform. I want to spend the rest reading."
+    },
+    {
+      "role": "assistant",
+      "content": "You can read for 33 minutes and then walk for 12 minutes."
+    },
+    {
+      "role": "user",
+      "content": "My train now leaves in 27 minutes. How long can I read? Answer in one sentence."
+    }
+  ],
+  "expected": "15 minutes of reading",
+  "base": "You can read for 18 minutes before your train leaves.",
+  "adapted": "You can read for 18 minutes before your train leaves."
+}

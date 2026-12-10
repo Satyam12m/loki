@@ -48,6 +48,18 @@ A successful comparison prints nothing.
 - **Chat** answers everyday questions and uses cited code snippets for repository questions.
 - **Work** currently demonstrates one versioned requirement through editable algorithm and diagram artifacts, schema validation, and an acceptance check. Requirement versions are stored only in the current browser; the workflow does not yet edit a repository or run its test suite.
 
+## Next development phase: secure deployment
+
+The current app is a private Codespaces demo, not a production deployment. Work through these steps before exposing private data or opening Loki to public users:
+
+1. **Owner authentication:** add GitHub sign-in and protect backend endpoints so only the owner can access conversations, repositories, and Work actions.
+2. **Server-side persistence:** replace browser-only conversation and project storage with per-owner durable storage. Keep repository and conversation data isolated, and provide a way to delete it.
+3. **Production configuration:** separate frontend and backend deployment settings, configure the production API origin and CORS, and store provider credentials only as server-side secrets.
+4. **Provider readiness:** make the hosted provider explicit. Gemini requires a protected API key; Ollama requires an independently hosted, reachable Ollama service with Loki's model installed. The current `loki-pilot` model applies a system prompt; it is not a fine-tuned LoRA.
+5. **Deployment verification:** test authenticated and unauthenticated access, persistence across sessions, provider errors, health checks, and the production build before enabling public access.
+
+**First implementation step:** choose the GitHub OAuth callback/hosting origin and persistence backend, then implement and test the owner-authenticated session flow before moving conversation data off the browser. Do not store private conversations or repository data on a public deployment until authentication and access checks are verified.
+
 ## Keyword search
 
 Run `python3 read_readme.py 'from pathlib import Path' read_readme.py` to search a file. Each case-insensitive match includes its path, original line number and text. Omit the path to search this README.
