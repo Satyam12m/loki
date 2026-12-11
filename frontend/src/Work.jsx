@@ -1,3 +1,4 @@
+import {api, useAccountStorage} from './access.jsx'
 import React, {useEffect, useRef, useState} from 'react'
 import mermaid from 'mermaid'
 import {eligibleCandidates, sharedSlots} from './availability.js'
@@ -19,10 +20,10 @@ const exampleCandidates = [
   return {...candidate, overlap, sharedSlots: overlap.length}
 })
 
-function loadVersions() {
+function loadVersions(storage) {
   const starter = syncRuleArtifacts(createRequirementVersion(2))
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
+    const stored = storage.getItem(STORAGE_KEY)
     if (stored === null) return {versions: [starter], message: ''}
     const versions = JSON.parse(stored)
     if (!Array.isArray(versions) || !versions.length || versions.some(version => !isRequirementVersion(version))) {
@@ -51,7 +52,8 @@ mermaid.initialize({
 })
 
 export default function Work({children}) {
-  const [initial] = useState(loadVersions)
+  const storage = useAccountStorage()
+  const [initial] = useState(() => loadVersions(storage))
   const [versions, setVersions] = useState(initial.versions)
   const [draft, setDraft] = useState(initial.versions.at(-1))
   const [notice, setNotice] = useState(initial.message)
@@ -94,7 +96,7 @@ export default function Work({children}) {
     const next = createNextRequirementVersion(draft, versions)
     const updated = [...versions, next]
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+      storage.setItem(STORAGE_KEY, JSON.stringify(updated))
     } catch (failure) {
       setWorkflowError(`Could not save this requirement version: ${failure.message}`)
       return
@@ -134,7 +136,7 @@ export default function Work({children}) {
     setWorkflowError('')
     setAcceptance(null)
     try {
-      const response = await fetch('/api/work/schema-test', {
+      const response = await api('/api/work/schema-test', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({

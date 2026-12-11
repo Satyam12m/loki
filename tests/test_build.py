@@ -13,7 +13,7 @@ def test_project_generation_returns_source_and_rejects_prose(monkeypatch):
             return Generation(messages[-1]["content"], None, None)
 
     monkeypatch.setenv("LOKI_PROVIDER", "ollama")
-    with TestClient(create_app(provider=Model())) as client:
+    with TestClient(create_app(local=True, provider=Model())) as client:
         html = "<html><body>Hello</body></html>"
         assert client.post("/api/work/generate", json={"brief": html}).json() == {"html": html}
         assert client.post("/api/work/generate", json={"brief": "Here is a plan"}).status_code == 422

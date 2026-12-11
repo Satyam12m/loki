@@ -1,3 +1,5 @@
+from contextvars import copy_context
+
 import json
 import logging
 import os
@@ -15,6 +17,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.access import configure_access, owner
 from backend.build import ROOT, build_loki
 from backend.provider import Gemini, LLMProvider, Ollama
 from backend.repositories import add_repository, describe, index_path
@@ -153,7 +156,7 @@ def retrieve(db, sha, req):
     return terms, passages
 
 
-def create_app(provider: LLMProvider | None = None, repo: Path | None = None):
+def create_app(provider: LLMProvider | None = None, repo: Path | None = None, *, local=False):
     cache = Path(os.getenv("LOKI_REPO_CACHE", Path.home() / ".cache/loki/repositories")).resolve()
     default = os.getenv("LOKI_PROVIDER", "ollama")
     providers = {"ollama": Ollama()}
@@ -178,6 +181,11 @@ def create_app(provider: LLMProvider | None = None, repo: Path | None = None):
             db.close()
 
     app = FastAPI(title="Loki Chat", lifespan=lifespan)
+
+    configure_access(app, local)
+
+    def repo_cache():
+        return cache if local else cache / owner.get()
 
     app.post("/api/work/build")(build_loki)
 
@@ -253,11 +261,11 @@ def create_app(provider: LLMProvider | None = None, repo: Path | None = None):
 
     @app.get("/api/repositories")
     def repositories():
-        return [describe(path) for path in sorted(cache.glob("*.sqlite"))]
+        return [describe(path) for path in sorted(repo_cache().glob("*.sqlite"))]
 
     @app.post("/api/repositories")
     def add(req: RepositoryRequest):
-        return add_repository(cache, req.url)
+        return add_repository(repo_cache(), req.url)
 
     @app.get("/api/health")
     def health(provider: Provider | None = None):
@@ -287,7 +295,7 @@ def create_app(provider: LLMProvider | None = None, repo: Path | None = None):
         if scope == "repository":
             started = perf_counter()
             if req.repository:
-                path = index_path(cache, req.repository)
+                path = index_path(repo_cache(), req.repository)
                 if not path.is_file():
                     raise HTTPException(404, "Add this repository before searching it.")
                 with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as selected_db:
@@ -354,14 +362,15 @@ def create_app(provider: LLMProvider | None = None, repo: Path | None = None):
         if sum(not future.done() for future, _ in jobs.values()) >= 4:
             raise HTTPException(429, "Loki is busy. Try again shortly.")
         job_id = uuid4().hex
-        jobs[job_id] = app.state.chat_workers.submit(chat, req), now
+        jobs[(owner.get(), job_id)] = app.state.chat_workers.submit(copy_context().run, chat, req), now
         return {"id": job_id}
 
     @app.get("/api/chat/jobs/{job_id}")
     async def poll_chat(job_id: str):
-        if job_id not in jobs:
+        key = (owner.get(), job_id)
+        if key not in jobs:
             raise HTTPException(404, "This chat request expired. Send the question again.")
-        future, _ = jobs[job_id]
+        future, _ = jobs[key]
         if not future.done():
             return JSONResponse({"status": "pending"}, status_code=202,
                                 headers={"Cache-Control": "no-store"})

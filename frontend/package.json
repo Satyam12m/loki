@@ -1,1 +1,1 @@
-{"name":"loki-chat","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"mermaid":"^11.17.2","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"vite":"^7.0.0"}}
+{"name":"loki-chat","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"@supabase/supabase-js":"^2.120.0","mermaid":"^11.17.2","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"vite":"^7.0.0"}}

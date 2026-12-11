@@ -47,7 +47,7 @@ def session(tmp_path, monkeypatch):
         return httpx.Response(200, json=payload, request=httpx.Request("POST", url))
 
     monkeypatch.setattr("backend.provider.httpx.post", post)
-    with TestClient(create_app(repo=tmp_path)) as client:
+    with TestClient(create_app(local=True, repo=tmp_path)) as client:
         yield client, calls, git("rev-parse", "HEAD")
 
 
@@ -140,7 +140,7 @@ def test_provider_switch_is_per_request(monkeypatch):
     for name in ("Gemini", "Ollama"):
         monkeypatch.setattr(f"backend.provider.{name}.generate",
                             lambda *_, name=name: Generation(name, 1, 1))
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(local=True)) as client:
         for choice, expected in [({}, "Gemini"), ({"provider": "ollama"}, "Ollama"), ({}, "Gemini")]:
             data = client.post("/api/chat", json={"question": "Hi", **choice}).json()
             assert data["answer"] == data["provider"] == expected

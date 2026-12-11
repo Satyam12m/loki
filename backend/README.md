@@ -46,3 +46,30 @@ With the Codespaces secret `GEMINI_API_KEY` available, start the backend with
 `LOKI_PROVIDER=gemini LOKI_REPO=. .venv/bin/python -m uvicorn backend.app:app --port 8000`.
 This sends questions, recent chat history, and retrieved passages for repository questions to Google.
 The default Gemini model is `gemini-3.5-flash-lite`. Set `GEMINI_MODEL` to select another model.
+
+## Public GitHub sign-in deployment
+
+Run one FastAPI worker from a Git checkout on a persistent CPU host with Ollama.
+The repository index needs a Git HEAD, and chat jobs and request limits are
+process-local. Keep Ollama on the private loopback interface. Expose FastAPI
+over HTTPS. Configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, and
+LOKI_WEB_ORIGIN (the exact production frontend origin) on the API host.
+Place LOKI_REPO_CACHE on persistent storage.
+
+In Supabase Auth enable GitHub, allow new users and configure the GitHub
+OAuth application's client ID and secret. Use the callback URL displayed by
+Supabase in the GitHub OAuth app. Set the Supabase site URL and allowed
+redirect URL to the production frontend origin. Store the GitHub client secret
+only in the provider settings.
+
+Import this repository into Vercel with frontend as the root directory.
+Set VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and VITE_API_ORIGIN
+(the HTTPS FastAPI origin, without a trailing slash) before building. Browser
+variables must contain public configuration only. The local Vite proxy handles
+API requests during development when VITE_API_ORIGIN is unset.
+
+Verify GitHub sign-in on the deployed origin, submit a chat request, and sign
+out. Chats, Work versions and HTML drafts are saved per account in that browser.
+Imported indexes live on the backend per account. A second account should get a
+404 for the first account's chat job. Each account gets ten API POST requests
+per minute. An active model on the API host is required for generated answers.
