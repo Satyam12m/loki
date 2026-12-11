@@ -15,7 +15,7 @@ def client(tmp_path):
     (tmp_path / "README.md").write_text("Work schema fixture\n")
     git("add", "README.md")
     git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
-    with TestClient(create_app(repo=tmp_path)) as test_client:
+    with TestClient(create_app(local=True, repo=tmp_path)) as test_client:
         yield test_client
 
 

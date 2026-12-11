@@ -1,3 +1,4 @@
+import {api} from './access.jsx'
 import React, {useEffect, useState} from 'react'
 
 export default function RepositoryPicker({value, onChange, disabled, defaultLabel}) {
@@ -7,7 +8,7 @@ export default function RepositoryPicker({value, onChange, disabled, defaultLabe
   const [error, setError] = useState('')
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/repositories', {signal: controller.signal}).then(async response => {
+    api('/api/repositories', {signal: controller.signal}).then(async response => {
       if (!response.ok) throw Error()
       const available = await response.json()
       setRepos(current => [...new Map([...available, ...current].map(repo => [repo.id, repo])).values()])
@@ -23,7 +24,7 @@ export default function RepositoryPicker({value, onChange, disabled, defaultLabe
     setError('')
     setAdding(true)
     try {
-      const response = await fetch('/api/repositories', {
+      const response = await api('/api/repositories', {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url.trim()})
       })
       const repo = await response.json()

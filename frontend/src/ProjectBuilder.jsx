@@ -1,3 +1,4 @@
+import {api, useAccountStorage} from './access.jsx'
 import React, {useState} from 'react'
 
 const starter = `<!doctype html>
@@ -29,7 +30,8 @@ function save(blob, filename) {
 }
 
 export default function ProjectBuilder({brief, setBrief, provider}) {
-  const [source, setSource] = useState(() => localStorage.getItem('loki-project-html') ?? starter)
+  const storage = useAccountStorage()
+  const [source, setSource] = useState(() => storage.getItem('loki-project-html') ?? starter)
   const [preview, setPreview] = useState('')
   const [busy, setBusy] = useState(false)
   const [building, setBuilding] = useState(false)
@@ -39,7 +41,7 @@ export default function ProjectBuilder({brief, setBrief, provider}) {
   function edit(html) {
     setSource(html)
     setPreview('')
-    try { localStorage.setItem('loki-project-html', html) }
+    try { storage.setItem('loki-project-html', html) }
     catch { setStatus('Browser storage is full. Download your HTML to keep it.') }
   }
 
@@ -47,7 +49,7 @@ export default function ProjectBuilder({brief, setBrief, provider}) {
     setBusy(true)
     setStatus('Generating the project…')
     try {
-      const response = await fetch('/api/work/generate', {
+      const response = await api('/api/work/generate', {
         method: 'POST', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({brief, provider: provider || null})
       })
@@ -64,7 +66,7 @@ export default function ProjectBuilder({brief, setBrief, provider}) {
     setBuilding(true)
     setBuildStatus('Building the Codespace frontend…')
     try {
-      const response = await fetch('/api/work/build', {method:'POST'})
+      const response = await api('/api/work/build', {method:'POST'})
       if (!response.ok) throw Error((await response.json()).detail || 'Build failed.')
       save(await response.blob(), 'loki-frontend.zip')
       setBuildStatus('Build passed. Your ZIP is ready in downloads.')

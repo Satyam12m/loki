@@ -1,5 +1,4 @@
-# Sample workflow for building and deploying a Jekyll site to GitHub Pages
-name: Deploy Jekyll with GitHub Pages dependencies preinstalled
+name: Deploy Loki to GitHub Pages
 
 on:
   # Runs on pushes targeting the default branch
@@ -30,13 +29,27 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
+      - uses: actions/setup-node@v4
         with:
-          source: ./
-          destination: ./_site
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Build Loki
+        working-directory: frontend
+        env:
+          VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          : "${VITE_API_ORIGIN:?Configure the public FastAPI origin}"
+          : "${VITE_SUPABASE_URL:?Configure the Supabase URL}"
+          : "${VITE_SUPABASE_PUBLISHABLE_KEY:?Configure the publishable key}"
+          npm run build -- --base=/loki/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
 
   # Deployment job
   deploy:

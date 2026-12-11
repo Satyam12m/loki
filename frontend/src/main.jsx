@@ -1,3 +1,4 @@
+import {api, useAccountStorage, AccountGate} from './access.jsx'
 import React, {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import ProjectBuilder from './ProjectBuilder.jsx'
@@ -27,7 +28,8 @@ function Evidence({turn, index}) {
   </>
 }
 function Chat() {
-  const [turns,setTurns]=useState(()=>loadChatTurns(window.localStorage)), [text,setText]=useState(''), [mode,setMode]=useState('auto')
+  const storage = useAccountStorage()
+  const [turns,setTurns]=useState(()=>loadChatTurns(storage)), [text,setText]=useState(''), [mode,setMode]=useState('auto')
   const [busy,setBusy]=useState(false), [error,setError]=useState(''), [health,setHealth]=useState(null)
   const [provider,setProvider]=useState('')
   const activeProvider = provider || health?.provider?.toLowerCase() || ''
@@ -42,13 +44,13 @@ function Chat() {
   useEffect(() => {
     const controller = new AbortController()
     const query = provider ? '?provider=' + provider : ''
-    fetch('/api/health' + query, {signal:controller.signal})
+    api('/api/health' + query, {signal:controller.signal})
       .then(r => r.json()).then(setHealth)
       .catch(() => { if (!controller.signal.aborted) setHealth({}) })
     return () => controller.abort()
   }, [provider])
   useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'})},[turns,busy])
-  useEffect(()=>{saveChatTurns(window.localStorage, turns)},[turns])
+  useEffect(()=>{saveChatTurns(storage, turns)},[turns])
   async function send(e) {
     e.preventDefault()
     const question=text.trim()
@@ -57,7 +59,7 @@ function Chat() {
     const history=conversation.flatMap(t=>[{role:'user',content:t.question,scope:t.scope},
       {role:'assistant',content:t.answer.slice(0,8000),scope:t.scope}]).slice(-16)
     try {
-      const submission = await fetch('/api/chat/jobs', {
+      const submission = await api('/api/chat/jobs', {
         method: 'POST', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({question,history,mode,provider:activeProvider,repository:repository || null})
       })
@@ -67,7 +69,7 @@ function Chat() {
       let retries = 0
       while (!result) {
         await new Promise(resolve => setTimeout(resolve, 1500))
-        const response = await fetch('/api/chat/jobs/'+id, {cache:'no-store'})
+        const response = await api('/api/chat/jobs/'+id, {cache:'no-store'})
         if ([503,504].includes(response.status) && retries++ < 5) continue
         if (!response.ok) {
           const failure = await response.json().catch(()=>({}))
@@ -98,11 +100,11 @@ function Chat() {
     setWorkItems(items => items.map(item => item.id === id ? {...item, done: !item.done} : item))
   }
   return <><div className="green-flame" aria-hidden="true"><i/><i/><i/></div>
-    <header><div className="brand"><img src="/loki-mark.svg" width="54" height="54" alt="" />
+    <header><div className="brand"><img src={import.meta.env.BASE_URL + 'loki-mark.svg'} width="54" height="54" alt="" />
       <span className="wordmark" aria-label="Loki"><b>L</b><b>O</b><b>K</b><b>I</b></span></div>
     <nav aria-label="Modes">{['Chat','Work'].map(name =>
       <button key={name} aria-pressed={page === name} onClick={() => setPage(name)}>{name}</button>
-    )}</nav><div className="minutes-duty"><img className="minutes-portrait" src="/miss-minutes.svg" width="64" height="66" alt="" />
+    )}</nav><div className="minutes-duty"><img className="minutes-portrait" src={import.meta.env.BASE_URL + 'miss-minutes.svg'} width="64" height="66" alt="" />
       <span>Miss Minutes<small>Requirement review</small></span></div></header>
     {page === 'Work' ? <React.Suspense fallback={<main>Loading Work…</main>}>
       <Work>
@@ -141,4 +143,4 @@ function Chat() {
     <button type="button" disabled={!text.trim() || busy} onClick={() => openInWork(text.trim())}>Open in Work</button>
     <button disabled={busy||!text.trim()||!activeProvider}>Send ↑</button></div>{error && <p role="alert">{error}</p>}</form></main>}</>
 }
-createRoot(document.getElementById('root')).render(<Chat/>)
+createRoot(document.getElementById('root')).render(<AccountGate><Chat/></AccountGate>)
