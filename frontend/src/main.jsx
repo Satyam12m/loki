@@ -100,11 +100,11 @@ function Chat() {
     setWorkItems(items => items.map(item => item.id === id ? {...item, done: !item.done} : item))
   }
   return <><div className="green-flame" aria-hidden="true"><i/><i/><i/></div>
-    <header><div className="brand"><img src="/loki-mark.svg" width="54" height="54" alt="" />
+    <header><div className="brand"><img src={import.meta.env.BASE_URL + 'loki-mark.svg'} width="54" height="54" alt="" />
       <span className="wordmark" aria-label="Loki"><b>L</b><b>O</b><b>K</b><b>I</b></span></div>
     <nav aria-label="Modes">{['Chat','Work'].map(name =>
       <button key={name} aria-pressed={page === name} onClick={() => setPage(name)}>{name}</button>
-    )}</nav><div className="minutes-duty"><img className="minutes-portrait" src="/miss-minutes.svg" width="64" height="66" alt="" />
+    )}</nav><div className="minutes-duty"><img className="minutes-portrait" src={import.meta.env.BASE_URL + 'miss-minutes.svg'} width="64" height="66" alt="" />
       <span>Miss Minutes<small>Requirement review</small></span></div></header>
     {page === 'Work' ? <React.Suspense fallback={<main>Loading Work…</main>}>
       <Work>

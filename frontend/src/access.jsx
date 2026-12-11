@@ -26,7 +26,7 @@ export function AccountGate({children}) {
   if (!auth) return <main><h1>Loki</h1><p>GitHub sign-in needs to be configured.</p></main>
   if (session === undefined) return <main>Checking your session…</main>
   if (!session) return <main><h1>Loki</h1><p>Sign in to chat and work on a project.</p><button onClick={async () => {
-    const {error} = await auth.auth.signInWithOAuth({provider:'github', options:{redirectTo:window.location.origin}})
+    const {error} = await auth.auth.signInWithOAuth({provider:'github', options:{redirectTo:new URL(import.meta.env.BASE_URL, window.location.origin).href}})
     if (error) setError(error.message)
   }}>Continue with GitHub</button>{error && <p role="alert">{error}</p>}</main>
   const prefix = 'loki.' + session.user.id + '.'
